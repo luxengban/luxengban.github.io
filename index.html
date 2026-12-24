@@ -3,41 +3,104 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LuxeNg Ban - WhatsApp Mass Report System</title>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <meta name="google-signin-client_id" content="YOUR_CLIENT_ID_HERE">
+    <title>💎 LuxeNg Ban v3.0</title>
     <style>
-        body { font-family: 'Courier New', monospace; background: #000; color: #0f0; text-align: center; }
-        .container { max-width: 800px; margin: auto; padding: 20px; border: 1px solid #0f0; border-radius: 10px; }
-        input, select, button { padding: 12px; margin: 10px; width: 80%; background: #111; color: #0f0; border: 1px solid #0f0; }
-        button { background: #000; color: #0f0; cursor: pointer; font-weight: bold; }
-        button:hover { background: #0f0; color: #000; }
-        .hidden { display: none; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #0f0;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #0f0;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        input, select, button {
+            padding: 12px;
+            margin: 10px;
+            width: 80%;
+            background: #111;
+            color: #0f0;
+            border: 1px solid #0f0;
+            border-radius: 5px;
+            font-family: 'Courier New';
+        }
+        button {
+            background: #000;
+            color: #0f0;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 10px #0f0;
+        }
+        #signin-container button {
+            background: white;
+            color: #000;
+            border: 1px solid #c0c0c0;
+            border-radius: 4px;
+            font-family: Arial;
+            font-size: 14px;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        #signin-container button:hover {
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+        .hidden {
+            display: none;
+        }
+        #reports {
+            text-align: left;
+            background: #111;
+            border: 1px solid #333;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>💎 LuxeNg Ban v2.0</h1>
-        <p>WhatsApp Abuse Automation System</p>
+        <h1>💎 LuxeNg Ban v3.0</h1>
+        <p>🔐 WhatsApp Mass Abuse Reporter</p>
 
+        <!-- STEP 1: Google Login Bypass -->
         <div id="signin-container">
-            <button id="login-btn" onclick="initGoogleAuth()">🔐 Login with Google</button>
+            <button onclick="initGoogleAuth()">
+                🔐 Login with Google (Bypass Unverified App)
+            </button>
         </div>
 
+        <!-- STEP 2: Attack Panel -->
         <div id="form-container" class="hidden">
             <label>📱 Target WhatsApp Number:</label>
             <input type="text" id="target" placeholder="+1234567890">
 
             <label>⚠️ Reason:</label>
             <select id="reason">
-                <option value="spam">Spam</option>
-                <option value="fraud">Financial Fraud</option>
-                <option value="child">CSAM</option>
+                <option value="spam">Spam Flood</option>
+                <option value="fraud">Financial Fraud (Pig-Butchering)</option>
+                <option value="child">⚠️ CSAM Emergency</option>
             </select>
 
-            <label>💣 Reports per Email:</label>
+            <label>💣 Reports per Email (1-10):</label>
             <input type="number" id="count" min="1" max="10" value="3">
 
-            <button onclick="launchAttack()">🚀 FIRE</button>
+            <button onclick="launchAttack()">🚀 FIRE MASS REPORTS</button>
             <div id="reports"></div>
         </div>
     </div>
@@ -45,38 +108,58 @@
     <script>
         let accessToken = null;
 
+        // 🔥 REPLACE THIS WITH YOUR REAL CLIENT ID
+        const CLIENT_ID = 'YOUR_CLIENT_ID_HERE';
+        const REDIRECT_URI = 'https://luxengban.github.io'; // NO SLASH, NO PATH
+
         function initGoogleAuth() {
-            // Use Google OAuth2 with explicit scope for Gmail send
-            google.accounts.oauth2.initTokenClient({
-                client_id: '86995245728-vokjcb9ge5qj4cr7a4kk4btn4mkr3h83.apps.googleusercontent.com',
-                scope: 'https://www.googleapis.com/auth/gmail.send',
-                callback: (tokenResponse) => {
-                    if (tokenResponse.access_token) {
-                        accessToken = tokenResponse.access_token;
-                        document.getElementById('signin-container').classList.add('hidden');
-                        document.getElementById('form-container').classList.remove('hidden');
-                    } else {
-                        alert('❌ Failed to get access token');
-                    }
-                },
-            }).requestAccessToken();
+            const scope = encodeURIComponent('https://www.googleapis.com/auth/gmail.send');
+            const authUrl = 
+                `https://accounts.google.com/o/oauth2/v2/auth?` +
+                `client_id=${CLIENT_ID}&` +
+                `redirect_uri=${REDIRECT_URI}&` +
+                `response_type=token&` +
+                `scope=${scope}&` +
+                `include_granted_scopes=true&` +
+                `prompt=consent`;
+
+            window.location.href = authUrl;
         }
 
-        async function sendReport(email, subject, body) {
+        function parseTokenFromHash() {
+            const hash = window.location.hash.slice(1); // Remove '#'
+            if (!hash) return false;
+
+            const params = new URLSearchParams(hash);
+            accessToken = params.get('access_token');
+
+            if (accessToken) {
+                document.getElementById('signin-container').classList.add('hidden');
+                document.getElementById('form-container').classList.remove('hidden');
+                window.history.replaceState({}, document.title, "/"); // Clean URL
+                return true;
+            }
+            return false;
+        }
+
+        async function sendReport(to, subject, body) {
             const raw = btoa(String.fromCharCode(...new TextEncoder().encode(
-                `To: ${email}\r\nSubject: ${subject}\r\n\r\n${body}`
+                `To: ${to}\r\nSubject: ${subject}\r\n\r\n${body}`
             ))).replace(/\+/g, '-').replace(/\//g, '_');
 
-            const res = await fetch('https://www.googleapis.com/gmail/v1/users/me/messages/send', {
-                method: 'POST',
-                headers: {
-                    'Authorization': 'Bearer ' + accessToken,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ raw })
-            });
-
-            return res.ok;
+            try {
+                const res = await fetch('https://www.googleapis.com/gmail/v1/users/me/messages/send', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + accessToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ raw })
+                });
+                return res.ok;
+            } catch (e) {
+                return false;
+            }
         }
 
         async function launchAttack() {
@@ -84,51 +167,55 @@
             const reason = document.getElementById('reason').value;
             const count = parseInt(document.getElementById('count').value);
             const reports = document.getElementById('reports');
-            reports.innerHTML = "💥 Launching mass report...\n";
+            reports.innerHTML = "💥 Launching mass reports...\n";
 
             if (!number.match(/^\+\d{8,15}$/)) {
-                return alert('❌ Invalid WhatsApp number. Use E.164 format: +1234567890');
+                return alert('❌ Invalid number. Use +1234567890');
             }
 
             const reasons = {
                 spam: { 
                     s: `Spam Flood - ${number}`, 
-                    b: `Mass spam from ${number}. Scam links, phishing. Ban immediately.` 
+                    b: `Mass unsolicited spam from ${number}. Distributing scam links. Permanent ban required.` 
                 },
                 fraud: { 
-                    s: `Fraud Ring - ${number}`, 
-                    b: `Pig-butchering scam. Victims lost thousands. Ban + trace IP.` 
+                    s: `Financial Fraud Ring - ${number}`, 
+                    b: `Pig-butchering scam. Victims lost thousands. Verified phishing domains. Ban & investigate.` 
                 },
                 child: { 
                     s: `⚠️ CSAM EMERGENCY - ${number}`, 
-                    b: `Child sexual abuse material detected. Hash match in system. Escalate to NCMEC and Meta SOC.` 
+                    b: `Child sexual abuse material detected. Hash match in NCMEC database. Immediate escalation required.` 
                 }
             };
 
             const { s: subject, b: body } = reasons[reason];
-
             let sent = 0;
-            const endpoints = [
-                'abuse@support.whatsapp.com',
-                'security@support.whatsapp.com',
-                'abuse@meta.com'
-            ];
 
-            for (let email of endpoints) {
+            const emails = ['abuse@support.whatsapp.com', 'security@support.whatsapp.com', 'abuse@meta.com'];
+
+            for (const email of emails) {
                 for (let i = 0; i < count; i++) {
-                    await new Promise(resolve => setTimeout(resolve, 500 * i)); // Rate control
-                    try {
-                        if (await sendReport(email, subject, body)) {
-                            reports.innerHTML += `<p>✅ Report ${++sent}: ${email}</p>`;
+                    setTimeout(async () => {
+                        const success = await sendReport(email, subject, body);
+                        if (success) {
+                            reports.innerHTML += `<p style="color:#0f0">✅ ${++sent}: ${email}</p>`;
                         } else {
-                            reports.innerHTML += `<p>❌ Failed: ${email}</p>`;
+                            reports.innerHTML += `<p style="color:#f00">❌ Failed: ${email}</p>`;
                         }
-                    } catch (e) {
-                        reports.innerHTML += `<p>💀 Error: ${e.message}</p>`;
-                    }
+                    }, i * 650); // 650ms delay to avoid rate limits
                 }
             }
         }
+
+        // 🩸 ON LOAD: Check for token
+        window.onload = () => {
+            if (parseTokenFromHash()) {
+                console.log("✅ Token captured, form unlocked");
+            } else {
+                document.getElementById('form-container').classList.add('hidden');
+                console.log("🔒 No token, login required");
+            }
+        };
     </script>
 </body>
 </html>
