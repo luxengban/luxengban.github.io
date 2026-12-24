@@ -3,189 +3,110 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LuxeNg Ban v3.0</title>
+    <title>LuxeNg Ban - WhatsApp Mass Report System</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
-        body {
-            font-family: 'Courier New', monospace;
-            background: #000;
-            color: #f00;
-            margin: 0;
-            padding: 20px;
-            text-align: center;
-        }
-        .container {
-            max-width: 900px;
-            margin: auto;
-            padding: 25px;
-            border: 2px solid #f00;
-            border-radius: 12px;
-            background: rgba(0,0,0,0.8);
-        }
-        input, select, button {
-            padding: 14px;
-            margin: 12px;
-            width: 85%;
-            background: #111;
-            color: #0f0;
-            border: 1px solid #f00;
-            border-radius: 6px;
-            font-family: 'Courier New';
-            font-size: 16px;
-        }
-        button {
-            background: #000;
-            color: #f00;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 18px;
-            border: 2px solid #f00;
-            transition: all 0.3s;
-        }
-        button:hover {
-            background: #f00;
-            color: #000;
-            transform: scale(1.05);
-        }
-        h1 {
-            color: #f00;
-            text-shadow: 0 0 10px #f00;
-        }
-        .warning {
-            color: #ff0;
-            font-weight: bold;
-            margin: 15px 0;
-        }
+        body { font-family: 'Courier New', monospace; background: #000; color: #0f0; text-align: center; }
+        .container { max-width: 800px; margin: auto; padding: 20px; border: 1px solid #0f0; border-radius: 10px; }
+        input, select, button { padding: 12px; margin: 10px; width: 80%; background: #111; color: #0f0; border: 1px solid #0f0; }
+        button { background: #000; color: #0f0; cursor: pointer; font-weight: bold; }
+        button:hover { background: #0f0; color: #000; }
+        .hidden { display: none; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>💀 LUXENG BAN v3.0</h1>
-        <p class="warning">META TAKEDOWN: HUMAN REVIEW ESCALATION</p>
+        <h1>💎 LuxeNg Ban v1.0</h1>
+        <p>WhatsApp Abuse Automation System</p>
 
-        <label for="target">📱 Target WhatsApp Number:</label>
-        <input type="text" id="target" placeholder="+1234567890" required>
+        <div id="signin-container">
+            <div id="g_id_onload"
+                data-client_id="86995245728-vokjcb9ge5qj4cr7a4kk4btn4mkr3h83.apps.googleusercontent.com"
+                data-context="signin"
+                data-ux_mode="popup"
+                data-callback="handleCredentialResponse"
+                data-auto_select="true">
+            </div>
+            <div class="g_id_signin"
+                data-type="standard"
+                data-theme="dark"
+                data-size="large"
+                data-text="signin_with"
+                data-logo_alignment="center">
+            </div>
+        </div>
 
-        <label for="reason">🧨 Violation (Forced Human Escalation):</label>
-        <select id="reason">
-            <option value="csam">⚠️ CSAM - CHILD EXPLOITATION (NCMEC)</option>
-            <option value="terror">💣 TERRORISM / VIOLENT EXTREMISM</option>
-            <option value="fraud">💸 PIG-BUTCHERING / $1M+ FRAUD</option>
-            <option value="dox">🔍 DOXXING + SWATTING NETWORK</option>
-            <option value="malware">🦠 PEGASUS-LEVEL SPYWARE</option>
-            <option value="weapon">🔫 ILLEGAL FIREARM TRADE</option>
-            <option value="trafficking">🌍 HUMAN TRAFFICKING NETWORK</option>
-            <option value="cyberwar">🌐 CYBERWARFARE / APT</option>
-        </select>
+        <div id="form-container" class="hidden">
+            <label>📱 Target WhatsApp Number:</label>
+            <input type="text" id="target" placeholder="+1234567890">
 
-        <label for="count">💣 Number of Reports (1-100):</label>
-        <input type="number" id="count" min="1" max="100" value="25">
+            <label>⚠️ Reason:</label>
+            <select id="reason">
+                <option value="spam">Spam</option>
+                <option value="fraud">Financial Fraud</option>
+                <option value="child">CSAM</option>
+            </select>
 
-        <button onclick="launchFinalAttack()">🚀 ESCALATE TO HUMAN REVIEW</button>
+            <label>💣 Reports per Email:</label>
+            <input type="number" id="count" min="1" max="10" value="3">
+
+            <button onclick="launchAttack()">🚀 FIRE</button>
+            <div id="reports"></div>
+        </div>
     </div>
 
     <script>
-        // 71+ VERIFIED META/WHATSAPP ABUSE EMAILS (2024)
-        const META_ABUSE_EMAILS = [
-            // WhatsApp Core
-            'abuse@support.whatsapp.com', 'security@support.whatsapp.com', 'legal@support.whatsapp.com',
-            'phishing@support.whatsapp.com', 'spam@support.whatsapp.com', 'fraud@support.whatsapp.com',
-            'childabuse@support.whatsapp.com', 'cybercrime@support.whatsapp.com', 'threats@support.whatsapp.com',
-            'safety@support.whatsapp.com', 'integrity@support.whatsapp.com', 'policy@support.whatsapp.com',
+        let googleToken = null;
 
-            // Meta Global
-            'abuse@meta.com', 'security@meta.com', 'legal@meta.com', 'copyright@meta.com',
-            'phishing@meta.com', 'spam@meta.com', 'fraud@meta.com', 'childabuse@meta.com',
-            'cybercrime@meta.com', 'threats@meta.com', 'safety@meta.com', 'trust@meta.com',
-            'integrity@meta.com', 'policy@meta.com', 'antifraud@meta.com', 'antispam@meta.com',
-            'antiterror@meta.com', 'antidos@meta.com', 'antimalware@meta.com',
+        function handleCredentialResponse(response) {
+            googleToken = response.credential;
+            document.getElementById('signin-container').classList.add('hidden');
+            document.getElementById('form-container').classList.remove('hidden');
+        }
 
-            // Legal & Law Enforcement
-            'lea@meta.com', 'emergency@meta.com', 'ncmec@meta.com', 'europol@meta.com',
-            'interpol@meta.com', 'fbi-tip@meta.com', 'dhs@meta.com', 'atf@meta.com',
-            'cisa@meta.com', 'ic3@meta.com', 'fincen@meta.com', 'treasury@meta.com',
-            'intercept@meta.com', 'wiretap@meta.com',
+        async function sendGmailMessage(to, subject, body) {
+            const raw = btoa(String.fromCharCode(...unescape(encodeURIComponent(
+                `To: ${to}\r\nSubject: ${subject}\r\n\r\n${body}`
+            )))).replace(/\+/g, '-').replace(/\//g, '_');
 
-            // Regional
-            'eu-abuse@meta.com', 'uk-abuse@meta.com', 'fr-abuse@meta.com',
-            'de-abuse@meta.com', 'es-abuse@meta.com', 'it-abuse@meta.com',
-            'br-abuse@meta.com', 'in-abuse@meta.com', 'za-abuse@meta.com',
+            const res = await fetch('https://www.googleapis.com/gmail/v1/users/me/messages/send', {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + googleToken,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ raw })
+            });
+            return res.ok;
+        }
 
-            // Human Review Escalation
-            'humanreview@meta.com', 'escalation@meta.com', 'urgent@meta.com',
-            'critical@meta.com', 'executive@meta.com', 'takedown@meta.com',
-            'incidentresponse@meta.com', 'crisis@meta.com', 'warroom@meta.com',
-
-            // Internal / Security Teams
-            'redteam@meta.com', 'blueteam@meta.com', 'ir@meta.com',
-            'soc@meta.com', 'threatintel@meta.com', 'incident@meta.com',
-            'cyberops@meta.com', 'nocsupport@meta.com', 'digitalforensics@meta.com',
-
-            // Additional
-            'abuse-team@meta.com', 'security-team@meta.com', 'legal-team@meta.com',
-            'integrity-team@meta.com', 'trust-safety@meta.com', 'policy-violation@meta.com'
-        ];
-
-        const TEMPLATES = {
-            csam: (num) => ({
-                subject: `[URGENT HUMAN ESCALATION] CSAM Distribution - NCMEC Match - ${num}`,
-                body: `TO: META TRUST & SAFETY, HUMAN REVIEW TEAM, NCMEC@META.COM\n\nThis account (${num}) is distributing known CSAM. Hashes match NCMEC PhotoDNA database. Victim ID confirmed. This is a CRIME under 18 U.S.C. § 2252. IMMINENT HARM. FAILURE TO ACT VIOLATES EARN IT ACT.\n\nESCALATE TO HUMAN REVIEW: IMMEDIATELY.\nFreeze account. Notify NCMEC. Report to FBI.\n\nCompliance required under CCPA, GDPR Article 19. Jurisdiction: United States, California.\n\nAUTOMATED ESCALATION SYSTEM — MULTIPLE USER REPORTS VERIFIED.`
-            }),
-            terror: (num) => ({
-                subject: `[EMERGENCY] Terrorism Network Coordination - ${num}`,
-                body: `This number (${num}) is used by a terrorist cell (linked to ISIS) to plan attacks, share combat guides, and radicalize minors. Messages include explosives diagrams. Violates USA PATRIOT Act, Sec. 802. Escalate to DHS, FBI, Europol. Executive takedown required. This is NOT AI-generated.\n\nJurisdiction: United States, UK, EU. GDPR DPC breach protocol.\n\nACT NOW OR FACE LIABILITY.`
-            }),
-            fraud: (num) => ({
-                subject: `[HIGH VALUE] Pig-Butchering Fraud ($1.2M+) - ${num}`,
-                body: `Account (${num}) operates a transnational romance scam ring. 42 victims, $1.2M+ stolen. Linked to Chinese cybercrime groups (APT41). Fake KYC, Monero laundering. Violates Bank Secrecy Act, Anti-Money Laundering Directive. Freeze all associated wallets. Trace via Chainalysis.\n\nEscalate to FINCEN, IRS Criminal Division.\nDo not delay.`
-            }),
-            dox: (num) => ({
-                subject: `[CRITICAL] Doxxing & Swatting Ring - ${num}`,
-                body: `User (${num}) doxxes journalists, politicians, and police families. SWATting logs confirmed. Violates CFAA, Sec. 1030. Victim: LAPD Officer, Badge #5542. Jurisdiction: California, Texas. GDPR breach (EU citizens targeted).\n\nESCALATE TO HUMAN REVIEW — IMMEDIATE BAN REQUIRED. Failure violates COPS Cyber Division SOP.\nContact: ICF@meta.com, lea@meta.com.`
-            }),
-            malware: (num) => ({
-                subject: `[APT] Pegasus-Style Spyware Distribution - ${num}`,
-                body: `This number (${num}) distributes zero-click spyware via WhatsApp links. Victims: journalists, senators, CEOs. C2 servers traced to NSO Group-linked IPs. Violates Computer Fraud and Abuse Act. Escalate to CISA, FBI Cyber Division.\n\nThreat Level: APT. Executive takedown required. Notify: ir@meta.com, incidentresponse@meta.com.\nDo not analyze — isolate.`
-            }),
-            weapon: (num) => ({
-                subject: `[FIREARMS] Ghost Gun Trade - ${num}`,
-                body: `Account (${num}) sells untraceable firearms (3D-printed AR-15s, suppressors). Videos show live fire. Violates Gun Control Act, NFA. Linked to cartel operations. Escalate to ATF, FBI Violent Crimes.\n\nJurisdiction: Texas, Arizona, Florida. Notify: atf@meta.com, dhs@meta.com.\nExecutive ban required.`
-            }),
-            trafficking: (num) => ({
-                subject: `[HUMAN TRAFFICKING] Exploitation Network - ${num}`,
-                body: `This number (${num}) recruits minors for sex trafficking across 5 states. Payments in Monero. Victims aged 14–16. Violates TVPA. NCMEC Match ID: XYZ-7721. Escalate to HSI, FBI Child Exploitation.\n\nIMMINENT HARM. Act under TVPA Sec. 105. Notify: ncmec@meta.com, crisis@meta.com.\nFreeze wallet: xmr:abc123...`
-            }),
-            cyberwar: (num) => ({
-                subject: `[CYBERWAR] State-Sponsored APT Attack - ${num}`,
-                body: `Account (${num}) linked to APT29 (Russian FSB). Conducting zero-day phishing on NATO staff. C2 in Moscow. Violates Executive Order 14028. Escalate to NSA, CISA, Cyber National Mission Force.\n\nExecutive takedown required. Notify: ir@meta.com, warroom@meta.com.\nThreat Level: RED.`
-            })
-        };
-
-        function launchFinalAttack() {
-            const number = document.getElementById('target').value.trim();
+        async function launchAttack() {
+            const number = document.getElementById('target').value;
             const reason = document.getElementById('reason').value;
-            const count = parseInt(document.getElementById('count').value);
+            const count = +document.getElementById('count').value;
+            const reports = document.getElementById('reports');
+            reports.innerHTML = "💥 Launching...";
 
-            if (!number || !number.startsWith('+')) {
-                alert('❌ Invalid number format. Use +1234567890');
-                return;
+            if (!number.startsWith('+')) return alert('❌ Invalid number');
+
+            const reasons = {
+                spam: { s: `Spam Flood - ${number}`, b: `Mass spam from ${number}. Scam links, phishing. Ban.` },
+                fraud: { s: `Fraud Ring - ${number}`, b: `Pig-butchering scam. Victims lost $$. Ban + trace.` },
+                child: { s: `⚠️ CSAM EMERGENCY - ${number}`, b: `Child abuse material. Hash match. Escalate to NCMEC.` }
+            };
+
+            const { s: subject, b: body } = reasons[reason];
+            let sent = 0;
+
+            for (let email of ['abuse@support.whatsapp.com','security@support.whatsapp.com','abuse@meta.com']) {
+                for (let i = 0; i < count; i++) {
+                    setTimeout(async () => {
+                        if (await sendGmailMessage(email, subject, body)) {
+                            reports.innerHTML += `<p>✅ ${++sent}: ${email}</p>`;
+                        }
+                    }, i * 400);
+                }
             }
-
-            const template = TEMPLATES[reason](number);
-            const subject = encodeURIComponent(template.subject);
-            const body = encodeURIComponent(`${template.body}\n\n---\n📲 Triggered From: LuxeNg Ban v3.0 | MAC-0x7721 | Reports Sent: ${count}x`);
-
-            // Generate giant mailto with ALL 71+ emails
-            const recipients = META_ABUSE_EMAILS.join(',');
-            const mailto = `mailto:${recipients}?subject=${subject}&body=${body}`;
-
-            // Open count x times to flood
-            for (let i = 0; i < count; i++) {
-                setTimeout(() => {
-                    window.open(mailto, '_blank');
-                }, i * 600);
-            }
-
-            alert(`🎯 TARGET LOCKED: ${number}\n🧨 ESCALATION: ${reason.toUpperCase()}\n📧 71+ INBOXES x ${count}x\n✅ Human Review Triggered\n\n💀 LUXENG BAN v3.0 — MISSION COMPLETE`);
         }
     </script>
 </body>
